@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ventas | StockMaster</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+</head>
+
+<body style="background:#f4f6f9;">
+
+
+<nav class="navbar navbar-dark bg-primary">
+
+<div class="container-fluid">
+
+<span class="navbar-brand">
+📦 StockMaster - Ventas
+</span>
+
+<a href="dashboard.html" class="btn btn-light">
+⬅️ Dashboard
+</a>
+
+</div>
+
+</nav>
+
+
+
+<div class="container mt-5">
+
+
+<div class="card shadow">
+
+<div class="card-header bg-success text-white">
+
+<h3>
+🛒 Registrar Venta
+</h3>
+
+</div>
+
+
+<div class="card-body">
+
+
+<div class="row">
+
+
+<div class="col-md-5">
+
+<label class="form-label">
+Producto
+</label>
+
+<select id="producto" class="form-select">
+
+</select>
+
+</div>
+
+
+
+<div class="col-md-3">
+
+<label class="form-label">
+Cantidad
+</label>
+
+<input 
+type="number"
+id="cantidad"
+class="form-control"
+min="1">
+
+</div>
+
+
+
+<div class="col-md-4 d-flex align-items-end">
+
+<button 
+class="btn btn-success w-100"
+onclick="vender()">
+
+Registrar Venta
+
+</button>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+</div>
+
+
+
+
+<div class="card shadow mt-4">
+
+<div class="card-header bg-dark text-white">
+
+<h4>
+Historial de Ventas
+</h4>
+
+</div>
+
+
+<div class="card-body">
+
+
+<table class="table table-bordered text-center">
+
+<thead class="table-dark">
+
+<tr>
+
+<th>#</th>
+<th>Producto</th>
+<th>Cantidad</th>
+<th>Total</th>
+
+</tr>
+
+</thead>
+
+
+<tbody id="tablaVentas">
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+let productos = JSON.parse(localStorage.getItem("stockmaster_productos")) || [];
+
+let ventas = JSON.parse(localStorage.getItem("stockmaster_ventas")) || [];
+
+
+
+const selectProducto = document.getElementById("producto");
+
+
+
+cargarProductos();
+
+mostrarVentas();
+
+
+
+function cargarProductos(){
+
+
+selectProducto.innerHTML="";
+
+
+productos.forEach((p,i)=>{
+
+
+selectProducto.innerHTML += `
+
+<option value="${i}">
+
+${p.nombre} - Stock: ${p.stock}
+
+</option>
+
+`;
+
+
+});
+
+
+}
+
+
+
+
+function vender(){
+
+
+let indice = selectProducto.value;
+
+let cantidad = Number(document.getElementById("cantidad").value);
+
+
+
+if(cantidad <= 0){
+
+alert("Ingresa una cantidad válida");
+
+return;
+
+}
+
+
+
+let producto = productos[indice];
+
+
+
+if(cantidad > Number(producto.stock)){
+
+
+alert("No hay suficiente stock");
+
+return;
+
+
+}
+
+
+
+producto.stock -= cantidad;
+
+
+
+let venta = {
+
+
+producto: producto.nombre,
+
+cantidad: cantidad,
+
+total: cantidad * Number(producto.precio)
+
+
+};
+
+
+
+ventas.push(venta);
+
+
+
+localStorage.setItem(
+"stockmaster_productos",
+JSON.stringify(productos)
+);
+
+
+
+localStorage.setItem(
+"stockmaster_ventas",
+JSON.stringify(ventas)
+);
+
+
+
+alert("Venta registrada correctamente");
+
+
+
+document.getElementById("cantidad").value="";
+
+
+
+cargarProductos();
+
+mostrarVentas();
+
+
+
+}
+
+
+
+
+function mostrarVentas(){
+
+
+let tabla = document.getElementById("tablaVentas");
+
+
+tabla.innerHTML="";
+
+
+
+ventas.forEach((v,i)=>{
+
+
+tabla.innerHTML += `
+
+<tr>
+
+<td>${i+1}</td>
+
+<td>${v.producto}</td>
+
+<td>${v.cantidad}</td>
+
+<td>$${v.total.toFixed(2)}</td>
+
+</tr>
+
+`;
+
+
+});
+
+
+}
+
+
+
+</script>
+
+
+</body>
+
+</html>
